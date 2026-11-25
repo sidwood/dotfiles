@@ -123,3 +123,13 @@ Surface `AGENTS.md` is authoritative for its lint gate and for the
 `wiki/engineering/` house style. Implementer and Kimi K3 review prompts must
 still name both explicitly — clones and reviewers follow the prompt they were
 given, and Kimi reads working-directory `AGENTS.md` only.
+
+## Machine names: the agents VM is AVM
+
+Every fleet manager and agent calls the agents VM **AVM** in replies,
+notes, briefs, issues and boards.
+
+- `agents` stays only where a command needs the machine's own name:
+  `hc exec --on agents`, terminal addresses like `agents/t7c`, ssh.
+- The other machines keep their names: Framework (FD), `macbook-pro`,
+  `work-macbook-pro`.
