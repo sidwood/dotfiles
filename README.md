@@ -293,8 +293,9 @@ MLX Python environment is installed.
 LM Studio manages its own MLX and llama.cpp runtimes and model loading. The
 local endpoint is `127.0.0.1:1234`; start it in LM Studio or with `lms` before
 selecting a local model. Huihui GLM 5.3 Flash Abliterated is the configured local
-default (see below); Qwen3.8 Flash Next, Gemma 4 12B and 26B and the 27B stay
-listed. Model IDs, context limits and the allowed-model list live in
+default (see below); the two Huihui Qwen3.8 models, Qwen3.8 Flash Next,
+Gemma 4 12B and 26B and the 27B are also listed. Model IDs, context limits and
+the allowed-model list live in
 `opencode/.config/opencode/lmstudio.json`; match those limits to
 the context actually loaded in LM Studio. Listing a model does not mean it is
 loaded. Local API authentication is currently disabled.
@@ -467,6 +468,33 @@ settings remain under LM Studio's control.
 
 The provider uses OpenCode's documented
 [LM Studio configuration](https://opencode.ai/docs/providers/#lm-studio).
+
+#### Huihui Qwen3.8 models
+
+The local provider also registers these downloaded GGUFs while they are
+unloaded:
+
+| OpenCode model ID | Display name | Installed quantization |
+| --- | --- | --- |
+| `lmstudio/huihui-qwen3.8-27b-abliterated` | Huihui Qwen3.8 27B Abliterated Q8 | Q8_0_L, 39.7 GB |
+| `lmstudio/huihui-qwen3.8-flash-next-abliterated` | Huihui Qwen3.8 Flash Next Abliterated Q4 | Q4_K_XL, 112.2 GB |
+
+Both use a conservative 65,536-token context and a 16,384-token output limit,
+with reasoning, tool use and image input enabled. Control thinking in
+LM Studio; OpenCode's generated effort presets are disabled. Matching load
+defaults are saved and verified in LM Studio on this Mac. On another Mac,
+set each model's default context to 65,536 and **Max Concurrent Predictions**
+to 1 before loading it, as described for GLM above. The configuration and
+model listing were validated without loading either model; inference is
+untested.
+
+Once the chosen model is loaded and LM Studio's server is running, select it
+in `/models` or launch it explicitly:
+
+```sh
+c --model lmstudio/huihui-qwen3.8-27b-abliterated
+c --model lmstudio/huihui-qwen3.8-flash-next-abliterated
+```
 
 #### Qwen3.8 Flash Next
 

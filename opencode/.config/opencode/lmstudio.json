@@ -40,6 +40,56 @@
             }
           }
         },
+        "huihui-qwen3.8-27b-abliterated": {
+          "name": "Huihui Qwen3.8 27B Abliterated Q8",
+          "reasoning": true,
+          "tool_call": true,
+          "attachment": true,
+          "modalities": {
+            "input": ["text", "image"],
+            "output": ["text"]
+          },
+          "limit": {
+            "context": 65536,
+            "output": 16384
+          },
+          "variants": {
+            "low": {
+              "disabled": true
+            },
+            "medium": {
+              "disabled": true
+            },
+            "high": {
+              "disabled": true
+            }
+          }
+        },
+        "huihui-qwen3.8-flash-next-abliterated": {
+          "name": "Huihui Qwen3.8 Flash Next Abliterated Q4",
+          "reasoning": true,
+          "tool_call": true,
+          "attachment": true,
+          "modalities": {
+            "input": ["text", "image"],
+            "output": ["text"]
+          },
+          "limit": {
+            "context": 65536,
+            "output": 16384
+          },
+          "variants": {
+            "low": {
+              "disabled": true
+            },
+            "medium": {
+              "disabled": true
+            },
+            "high": {
+              "disabled": true
+            }
+          }
+        },
         "qwen3.8-flash-next": {
           "name": "Qwen3.8 Flash Next Q3",
           "reasoning": true,
@@ -114,6 +164,8 @@
       },
       "whitelist": [
         "huihui-glm-5.3-flash-abliterated",
+        "huihui-qwen3.8-27b-abliterated",
+        "huihui-qwen3.8-flash-next-abliterated",
         "qwen3.8-flash-next",
         "qwen/qwen3.8-27b",
         "google/gemma-4-12b-qat",
