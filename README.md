@@ -279,6 +279,7 @@ enabled local profile, remove only the `opencode.json` symlink that points to
 lms server start --port 1234
 c
 c run "Explain this project"
+c --model lmstudio/huihui-glm-5.3-flash-abliterated
 c --model lmstudio/qwen/qwen3.8-27b
 c models lmstudio
 c models framework
@@ -291,9 +292,9 @@ MLX Python environment is installed.
 
 LM Studio manages its own MLX and llama.cpp runtimes and model loading. The
 local endpoint is `127.0.0.1:1234`; start it in LM Studio or with `lms` before
-selecting a local model. Qwen3.8 Flash Next is the configured local default (see
-below); Gemma 4 12B and 26B and the 27B stay listed. Model IDs and context
-limits and the allowed-model list live in
+selecting a local model. Huihui GLM 5.3 Flash Abliterated is the configured local
+default (see below); Qwen3.8 Flash Next, Gemma 4 12B and 26B and the 27B stay
+listed. Model IDs, context limits and the allowed-model list live in
 `opencode/.config/opencode/lmstudio.json`; match those limits to
 the context actually loaded in LM Studio. Listing a model does not mean it is
 loaded. Local API authentication is currently disabled.
@@ -451,11 +452,27 @@ fetches, the same depth and the same story, plus one mangled URL in its
 citations that the cooler runs did not produce. Both settings work; the UI
 default is the one the model's authors recommend.
 
+#### Huihui GLM 5.3 Flash Abliterated
+
+`lmstudio/huihui-glm-5.3-flash-abliterated` is the local default, displayed as
+**Huihui GLM 5.3 Flash Abliterated Q2**. The installed Q2_K_XL GGUF is 109.9 GB
+and supports tool use and image input. The OpenCode profile declares a
+65,536-token context and a 16,384-token output limit. In LM Studio's Library,
+open this model's **Edit model default config → Load** and set the same context
+with **Max Concurrent Predictions** at 1 to limit memory use. These defaults
+are saved on this Mac; reload the model after changing them. The initial
+8,192-token context is too small for this OpenCode setup. Thinking is returned
+as `reasoning_content`; generated effort presets are disabled so inference
+settings remain under LM Studio's control.
+
+The provider uses OpenCode's documented
+[LM Studio configuration](https://opencode.ai/docs/providers/#lm-studio).
+
 #### Qwen3.8 Flash Next
 
 `lmstudio/qwen3.8-flash-next` is unsloth's `Qwen3.8-Flash-Next-UD-Q3_K_XL`
 GGUF (90.9 GB on disk, 84.7 GiB loaded on the llama.cpp backend, vision and
-tool use) and the profile's default model since 2026-10-14. It thinks by
+tool use) and the profile's previous default model. It thinks by
 default and streams `reasoning_content`, which OpenCode shows as thought
 steps; the effort presets are disabled as for Gemma. The declared context is
 131,072, not the model's 262,144: on this 128 GB Mac `lms load
@@ -480,9 +497,9 @@ in 19 seconds, finishing the two-turn session at 19.4k tokens.
 
 The provider is named **LM Studio (local)**. OpenCode 1.18.30 moves recent and
 favorite models out of their provider section to avoid duplicate entries. Once
-all four local models are recent, that section has no remaining entries and is
+all local models are recent, that section has no remaining entries and is
 hidden. This is TUI behavior, not a missing provider definition, and it has no
-configuration switch. In `/models`, type `LM Studio` to see all four models with
+configuration switch. In `/models`, type `LM Studio` to see the local models with
 their provider label. Clearing recent history would restore the section only
 until those models were selected again.
 

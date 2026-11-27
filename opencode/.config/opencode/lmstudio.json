@@ -15,6 +15,31 @@
         "apiKey": "local"
       },
       "models": {
+        "huihui-glm-5.3-flash-abliterated": {
+          "name": "Huihui GLM 5.3 Flash Abliterated Q2",
+          "reasoning": true,
+          "tool_call": true,
+          "attachment": true,
+          "modalities": {
+            "input": ["text", "image"],
+            "output": ["text"]
+          },
+          "limit": {
+            "context": 65536,
+            "output": 16384
+          },
+          "variants": {
+            "low": {
+              "disabled": true
+            },
+            "medium": {
+              "disabled": true
+            },
+            "high": {
+              "disabled": true
+            }
+          }
+        },
         "qwen3.8-flash-next": {
           "name": "Qwen3.8 Flash Next Q3",
           "reasoning": true,
@@ -88,6 +113,7 @@
         }
       },
       "whitelist": [
+        "huihui-glm-5.3-flash-abliterated",
         "qwen3.8-flash-next",
         "qwen/qwen3.8-27b",
         "google/gemma-4-12b-qat",
@@ -127,5 +153,5 @@
       "whitelist": ["qwen3.8-flash-next@q3_k_xl"]
     }
   },
-  "model": "lmstudio/qwen3.8-flash-next"
+  "model": "lmstudio/huihui-glm-5.3-flash-abliterated"
 }
