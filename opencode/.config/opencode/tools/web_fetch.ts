@@ -10,7 +10,7 @@ import { promisify } from "node:util"
 // Article-only page fetch for small local models. The built-in webfetch returns
 // the whole page as markdown, and with a 16 KB tool-output cap the navigation
 // chrome at the top can push the article body out of what the model sees.
-// Defuddle (pinned in node-clis) extracts the article and its metadata, so the
+// Defuddle (managed by mise) extracts the article and its metadata, so the
 // result is roughly half the size and complete. Long articles page via offset.
 
 const DEFAULT_MAX_CHARS = 12_000
@@ -34,7 +34,7 @@ type Article = {
 }
 
 function defuddleBinary(): string {
-  return process.env.DEFUDDLE_BIN ?? `${process.env.HOME}/.local/bin/defuddle`
+  return process.env.DEFUDDLE_BIN ?? "defuddle"
 }
 
 function stripTags(html: string): string {
@@ -61,7 +61,10 @@ async function extract(url: string): Promise<Article> {
   const { stdout } = await run(defuddleBinary(), ["parse", url, "--json", "--md", "--user-agent", USER_AGENT], {
     timeout: TIMEOUT_MS,
     maxBuffer: 16 * 1024 * 1024,
-    env: { ...process.env, PATH: `${process.env.HOME}/.local/bin:${process.env.PATH ?? ""}` },
+    env: {
+      ...process.env,
+      PATH: `${process.env.HOME}/.local/share/mise/shims:${process.env.HOME}/.local/bin:${process.env.PATH ?? ""}`,
+    },
   })
   return JSON.parse(stdout) as Article
 }
@@ -116,7 +119,7 @@ function describeFailure(error: unknown): string {
   if (status === "404") return "HTTP 404: the page does not exist at that URL."
   if (status) return `HTTP ${status} from the site.`
   if (/ETIMEDOUT|timed out|SIGTERM/.test(text)) return `Timed out after ${TIMEOUT_MS / 1000} seconds.`
-  if (/ENOENT/.test(text)) return `Defuddle is not installed at ${defuddleBinary()}; install the node-clis from the dotfiles.`
+  if (/ENOENT/.test(text)) return `Defuddle is not installed (${defuddleBinary()}); run mise install from the dotfiles.`
   const reported = text.match(/^Error: (.*)$/m)?.[1]
   return reported ? `${reported}. ${TRY_ANOTHER}` : `could not extract an article from the page (it may need JavaScript). ${TRY_ANOTHER}`
 }
