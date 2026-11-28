@@ -46,7 +46,6 @@ cask "antigravity-cli"
 cask "claude-code"
 cask "flutter"
 cask "gcloud-cli"
-cask "grok-build"
 cask "ovhcloud-cli"
 cask "xurl"
 

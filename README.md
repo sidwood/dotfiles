@@ -647,7 +647,6 @@ file:
 ~/.config/agents/AGENTS.md                   # canonical, the only file to edit
 ├── ~/.claude/CLAUDE.md                      # Claude Code
 ├── ~/.codex/AGENTS.md                       # Codex
-├── ~/.grok/AGENTS.md                        # Grok
 ├── ~/.config/opencode/AGENTS.md             # OpenCode
 ├── ~/.cursor/rules/global-agent-memory.mdc  # Cursor
 ├── ~/.dsh/AGENTS.md                         # DeepSeek Harness
@@ -662,9 +661,9 @@ have. Re-running is a no-op, and any pre-existing real file is moved to `.bak`
 before being replaced.
 
 Every path was verified against the tool itself rather than assumed — Codex from
-strings in its binary, Grok from its shipped `docs/user-guide`, OpenCode from its
-config root, Pi from its `agentDir` default, Cursor and Kimi from their docs and
-issue tracker. Two are worth knowing about:
+strings in its binary, OpenCode from its config root, Pi from its `agentDir`
+default, Cursor and Kimi from their docs and issue tracker. Two are worth
+knowing about:
 
 - **Cursor** does not read a home-level `AGENTS.md`. Its global rules are `.mdc`
   files in `~/.cursor/rules/`, which is where the link points. Cursor loads a

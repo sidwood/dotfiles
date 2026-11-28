@@ -275,9 +275,9 @@ link_agent_memory() {
   # one file and point them all at it. Add a harness by adding a line.
   #
   # Paths verified against the tools themselves: codex (binary references
-  # ~/.codex/AGENTS.md), grok (its shipped docs/user-guide), opencode (config
-  # root ~/.config/opencode), pi (global context lives in agentDir, default
-  # ~/.pi/agent). claude follows its vendor's documented path.
+  # ~/.codex/AGENTS.md), opencode (config root ~/.config/opencode), pi (global
+  # context lives in agentDir, default ~/.pi/agent). claude follows its vendor's
+  # documented path.
   # Cursor's home-level rules are .mdc files in ~/.cursor/rules/. The shared
   # file carries no alwaysApply frontmatter, so enable the rule in Cursor.
   #
@@ -288,7 +288,6 @@ link_agent_memory() {
     "claude|$HOME/.claude/CLAUDE.md"
     "claude-work|$HOME/.claude-work/CLAUDE.md"
     "codex|$HOME/.codex/AGENTS.md"
-    "grok|$HOME/.grok/AGENTS.md"
     "opencode|$HOME/.config/opencode/AGENTS.md"
     "cursor|$HOME/.cursor/rules/global-agent-memory.mdc"
     "pi|$HOME/.pi/agent/AGENTS.md"
