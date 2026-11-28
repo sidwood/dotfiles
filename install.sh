@@ -14,9 +14,6 @@ abort() {
   printf "\n \033[31mError: %s\033[0m\n\n" "$*" && exit 1
 }
 
-# shellcheck source=bin/.local/share/node-clis/lib.sh
-source "$PWD/bin/.local/share/node-clis/lib.sh"
-
 #
 # Ensure dependencies are installed
 #
@@ -55,8 +52,6 @@ options+=("Enable LM Studio models in OpenCode on this Mac.")
 option_keys+=("opencode_lmstudio")
 options+=("Install runtimes and CLI tools with mise.")
 option_keys+=("mise")
-options+=("Install Atomic with portable defaults.")
-option_keys+=("atomic")
 options+=("Install vim plugins.")
 option_keys+=("vim")
 for i in "${!options[@]}"; do
@@ -228,7 +223,7 @@ stow_dotfiles() {
 
   echo "Symlinking dotfile packages"
   for pkg in */; do
-    [[ "$pkg" == "macos/" || "$pkg" == "alfred/" || "$pkg" == "cursor/" || "$pkg" == "node-clis/" ]] && continue
+    [[ "$pkg" == "macos/" || "$pkg" == "alfred/" || "$pkg" == "cursor/" ]] && continue
     stow -v -t "$HOME" "${pkg%/}"
   done
 
@@ -265,6 +260,66 @@ enable_opencode_lmstudio() {
   fi
   ln -s lmstudio.json "$target"
   echo 'Enabled local LM Studio models in OpenCode'
+}
+
+link_agent_memory() {
+  local canonical="$HOME/.config/agents/AGENTS.md"
+
+  if [[ ! -e "$canonical" ]]; then
+    echo "Skipping agent memory links (agents package not stowed)"
+    return 0
+  fi
+
+  # <command>|<global instructions path>. Every harness reads a different
+  # filename in a different place, so rather than keep a copy per tool we keep
+  # one file and point them all at it. Add a harness by adding a line.
+  #
+  # Paths verified against the tools themselves: codex (binary references
+  # ~/.codex/AGENTS.md), grok (its shipped docs/user-guide), opencode (config
+  # root ~/.config/opencode), pi (global context lives in agentDir, default
+  # ~/.pi/agent). claude follows its vendor's documented path.
+  # Cursor's home-level rules are .mdc files in ~/.cursor/rules/. The shared
+  # file carries no alwaysApply frontmatter, so enable the rule in Cursor.
+  #
+  # Deliberately absent: kimi. It only reads AGENTS.md from the working
+  # directory — global support is an open, unimplemented request
+  # (MoonshotAI/kimi-cli#2152). Add "kimi|$HOME/.kimi/AGENTS.md" when it lands.
+  local harnesses=(
+    "claude|$HOME/.claude/CLAUDE.md"
+    "claude-work|$HOME/.claude-work/CLAUDE.md"
+    "codex|$HOME/.codex/AGENTS.md"
+    "grok|$HOME/.grok/AGENTS.md"
+    "opencode|$HOME/.config/opencode/AGENTS.md"
+    "cursor|$HOME/.cursor/rules/global-agent-memory.mdc"
+    "pi|$HOME/.pi/agent/AGENTS.md"
+    "dsh|${DSH_HOME:-$HOME/.dsh}/AGENTS.md"
+    "atomic|${ATOMIC_CODING_AGENT_DIR:-${PI_CODING_AGENT_DIR:-$HOME/.atomic/agent}}/AGENTS.md"
+    "atomic-work|$HOME/.atomic-work/agent/AGENTS.md"
+  )
+
+  echo "Linking global agent memory"
+  local entry cmd target
+  for entry in "${harnesses[@]}"; do
+    cmd="${entry%%|*}"
+    target="${entry#*|}"
+
+    # Only touch harnesses that are actually here, so $HOME does not collect
+    # config directories for tools that were never installed.
+    if ! command -v "$cmd" >/dev/null 2>&1 && [[ ! -d "$(dirname "$target")" ]]; then
+      continue
+    fi
+
+    if [[ -L "$target" ]]; then
+      [[ "$(readlink "$target")" == "$canonical" ]] && continue
+    elif [[ -e "$target" ]]; then
+      echo "  Backing up existing ${target##*/} to ${target}.bak"
+      mv "$target" "${target}.bak"
+    fi
+
+    mkdir -p "$(dirname "$target")"
+    ln -sfn "$canonical" "$target"
+    echo "  ${cmd} -> ~/${target#"$HOME"/}"
+  done
 }
 
 install_herdr_integrations() {
@@ -424,10 +479,6 @@ setup_repo_hooks
 
 if is_selected "mise"; then
   setup_mise
-fi
-
-if is_selected "atomic"; then
-  node_cli_install atomic
 fi
 
 if is_selected "vim"; then

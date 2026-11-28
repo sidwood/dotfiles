@@ -1,2 +1,0 @@
-# id, runtime dir, package.json name, launcher (- if none), side effects, GitHub Packages auth, node policy, remove from pnpm global, menu
-atomic	atomic	dotfiles-atomic-runtime	atomic	atomic	0	ge22.19	0	own

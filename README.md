@@ -26,7 +26,6 @@ Select installations (↑/↓/k/j navigate, Space toggle, Enter confirm):
   [x] Symlink dotfile packages with GNU Stow.
   [ ] Enable LM Studio models in OpenCode on this Mac.
   [x] Install runtimes and CLI tools with mise.
-  [x] Install Atomic with portable defaults.
   [x] Install vim plugins.
 ```
 
@@ -37,15 +36,13 @@ confirm.
 
 The dotfiles are organized as [GNU Stow](https://www.gnu.org/software/stow/)
 packages. Each top-level directory is a package that gets symlinked to `$HOME`,
-except `macos/`, `alfred/`, `cursor/`, and `node-clis/`.
+except `macos/`, `alfred/`, and `cursor/`.
 
 ```
 dotfiles/
 ├── agents/         # Global agent memory shared by every AI harness
-├── atomic/         # Atomic starter settings (the CLI project is node-clis/atomic)
 ├── bin/            # Custom executables on PATH via ~/.local/bin
 ├── dsh/            # DeepSeek Harness starter settings (installed via mise)
-├── node-clis/      # Pinned Atomic runtime (patched); not a Stow package
 ├── ghostty/        # Ghostty terminal config
 ├── git/            # Git config and global ignore
 ├── herdr/          # Herdr workspace manager (Solarized Dark, tmux-first keys)
@@ -164,10 +161,6 @@ mise upgrade --interactive
 mise lock --global --platform macos-arm64
 ```
 
-`node-clis/atomic` remains the sole pinned pnpm project in `node-clis/` while it
-carries a local patch (pending extraction to `~/code/dotfiles-atomic`). Update
-its pin with `node-cli-update atomic <version>`.
-
 ### DeepSeek Harness
 
 Select **Symlink dotfile packages with GNU Stow** and **Install runtimes and CLI
@@ -228,153 +221,12 @@ and [plugin configuration catalog](https://github.com/deepseek-ai/deepseek-harne
 
 ### Atomic
 
-Select **Install Atomic with portable defaults** in `./install.sh`, along with
-mise for Node.js and Stow for the reference files. The pinned project is
-`node-clis/atomic` at CLI `0.9.76`. Node.js 22.19 or newer is required; the
-existing Homebrew/mise setup supplies it, so Atomic needs no new Brewfile entry.
-
-The runtime lives at `${XDG_DATA_HOME:-~/.local/share}/atomic`, with its
-executable linked as `~/.local/bin/atomic` on the existing PATH. Installation
-starts no background service and downloads no local models.
-
-```bash
-cd ~/code/your-project
-atomic
-```
-
-Use `/login` for a supported provider login, `/model` to select a model, and
-`/settings` for preferences. Provider credentials and project trust decisions
-are configured on each Mac. Local OpenAI-compatible endpoints such as LM Studio
-can be declared in `~/.atomic/agent/models.json`; no local provider is enabled
-by the dotfiles starter, so the cloud-only laptop uses the same installation.
-
-- `atomic/.config/atomic/settings.json` is the portable starter; it is copied
-  to `~/.atomic/agent/settings.json` only when absent. Reinstallation preserves
-  existing settings and symlinks. Its one setting keeps sessions as JSONL files
-  in `~/.atomic/agent/sessions`: Atomic stores them in SQLite by default since
-  0.9.38, and the goal-select workflow below reads transcripts as files. A
-  machine set up before that release needs the same `sessions` key merged into
-  its settings, in each profile (`~/.atomic-work/agent/` too).
-- `atomic/.config/atomic/defaults.md` captures the default-setting tables from
-  the installed release's documentation for reference, not as active overrides.
-- `~/.atomic/agent/` remains machine-local: logins (`auth.json`), model choices,
-  trust decisions, sessions, installed extensions, and workflow state stay there
-  or in Atomic's project state. Its settings file is not linked into the repo,
-  because interactive changes save model choices and other local values.
-
-Global instructions link from `~/.atomic/agent/AGENTS.md` to the shared agent
-memory. Atomic discovers `~/.agents/skills` itself. Its built-in workflows and
-extensions stay bundled with the locked release rather than copied into dotfiles.
-
-`ATOMIC_CODING_AGENT_DIR` overrides the agent directory; Atomic also accepts
-`PI_CODING_AGENT_DIR` as a legacy fallback. For installer/uninstaller overrides,
-use an absolute path and the same environment when launching Atomic. Without an
-override, Atomic can read compatible legacy `~/.pi/agent/` settings as a fallback.
-
-Promote later preferences by copying only reviewed, non-secret settings into
-the starter and merging them into existing machines explicitly. Refresh
-`defaults.md` from the installed package's `docs/settings.md` when the pinned
-release changes. Updating the core through Atomic itself would bypass the
-repository's lockfile.
-
-The Atomic option in `./uninstall.sh` removes its managed runtime, executable
-link, and shared-memory link while preserving settings, logins, sessions, and
-project state. Stow removal removes the starter/reference links. Stop Atomic
-before upgrading or uninstalling. Atomic's own `uninstall` subcommand removes
-extensions; use the dotfiles script to remove the runtime.
-
-References: [official setup](https://bastani.ai/),
-[settings](https://docs.bastani.ai/settings), and
-[custom models](https://docs.bastani.ai/models).
-
-#### goal-select workflow
-
-`atomic/.atomic/agent/workflows/goal-select.ts` is the builtin Goal Runner with
-a model choice per role, registered through
-`atomic/.atomic/agent/extensions/workflow/config.json`. By default it works in
-a new `git bc-add` branch clone beside the invoking checkout and rereads a
-JSONC model policy before every turn.
-
-The policy is `~/.config/atomic/goal-select.jsonc`, stowed from
-`atomic/.config/atomic/` and shared by every project, checkout and branch
-clone. It holds the fleet's presets of 2026-11-10, where one Opus 5.5 xhigh
-reviewer serves every tier, Sonnet 5.5 medium orchestrates, and no OpenAI
-model appears. Pass another file in the launch form's `model_policy_path` (an
-absolute or relative path, read exactly as given) for a preset with a
-different reviewer: the atomic-fleet-manager skill keeps those as templates,
-for example the one where Opus writes and Sonnet 5.5 max reviews.
-
-The launch form's model inputs and `max_turns` are prefilled from the shared
-default preset. Atomic has no per-launch default hook: input defaults are the
-values the workflow module computes when Atomic discovers workflows, at
-session start or `/workflow reload`. After editing the preset, run
-`/workflow reload` to refresh the form; turns still reread the file.
-`model_policy_path` does not affect the form, and missing, malformed or
-wrongly typed values keep the built-in defaults.
-
-A writer whose provider fails (no credit, a usage limit, an outage) moves down
-the policy's `writer_fallbacks` chain for its model line. Atomic alone would
-move a delegated agent onto the orchestrator's model, so each orchestrator
-stage carries a fallback gate its agents inherit: none falls back onto the
-orchestrator's model, onto a model line that reviews or re-verifies the turn,
-or onto the launching session's model while the policy names no
-`reverify_model`. After the stage the workflow reads each agent's transcript:
-the model it asked for, the models that ran, and those that wrote files of the
-checkout (an accepted edit or write to a file Git does not ignore; writing
-done only through the shell is not seen). When a writer's model failed it
-continues the turn in a further stage (`orchestrator-<turn>-continued-<n>`) on
-the next model the tier allows; with no fallback left the run ends failed and
-resumable, and a resume continues that turn from the launch writer. The goal
-ledger (`delegations`, `writer_moves`) and the receipt record all of it.
-
-The run closes `needs_human` before any reviewer starts when a model line on
-the turn's panel wrote files, in that turn or an earlier one and whatever
-model the agent was asked for, and when what a writer did cannot be read.
-Resuming a run closed for a reviewer's own line reads the turn's policy again
-and closes again unless the panel no longer holds that line; resuming one
-closed for an unread writer reads the evidence again and then sends the turn
-to review. A project policy without `writer_fallbacks` inherits the shared
-file's; a malformed one stops the run.
-
-Atomic starts workflow stages without switching on its `codemode` MCP
-discovery tool, so a stage cannot reach MCP tools that ordinary sessions
-reach. `atomic/.atomic/agent/extensions/goal-select-mcp-discovery.ts` turns
-`codemode` on in goal-select's own stages, including delegated agents without
-a tool allowlist, when a configured server uses `codemode` exposure. Explicit
-exclusions, allowlists, `-builtin:codemode` and `"autoEnableCodemode": false`
-still win, and other workflows are unaffected.
-
-Set `tracker` to `jira` or `linear` to take the work from one issue instead of
-`objective`. `tracker_issue` takes a key, URL or search words, and
-`tracker_mcp_server` overrides the MCP server (`atlassian` or `linear`).
-Tracker intake needs:
-
-- the tracker's MCP server in Atomic's native `~/.atomic/agent/mcp.json` or a
-  trusted project's `.atomic/mcp.json`, or contributed by a package or
-  extension, and signed in with `/mcp login <server>`;
-- `atomic/.atomic/agent/extensions/goal-select-tracker-guard.ts`, which Stow
-  links into `~/.atomic/agent/extensions`. Intake stages are named after the
-  tracker and server, such as `goal-select-tracker-intake-jira-atlassian`, and
-  may call only the guard, `tool_search` and that server's three native read
-  tools, such as `mcp__atlassian__getJiraIssue`. The guard blocks every other
-  call, and every call before its probe, before the call runs. It does
-  nothing in any other session. A stage with no MCP access must show the
-  guard active before an intake stage can reach MCP.
-
-The issue is fetched read-only and saved to
-`<checkout>/.atomic/goal-select/work/<tracker>-<key>-<id>.md`, beside a
-`.gitignore` that keeps it out of Git. The snapshot keeps the server's complete
-response, even when Atomic shortened it for the model. The Goal objective and
-acceptance criteria point at that snapshot, so implementing and reviewing
-agents need no tracker access; typed `acceptance_criteria` replace the issue's
-own. A server with `"enabled": false`, an unreachable server, a missing issue,
-an inactive guard or a stopped choice ends the run before any Goal stage, never
-falling back to `objective`. Pass a key or URL for headless runs: search words
-and an empty `tracker_issue` wait for an answer. `resolve_only` checks only the
-native MCP config files and the guard file.
-
-After changing these files, run `/reload` and `/workflow reload`, or restart
-Atomic. Runs already in progress keep the code they started with.
+Atomic configuration, starter settings, the `goal-select` workflow, and the
+pinned Atomic runtime live in the separate
+[dotfiles-atomic](https://github.com/sidwood/dotfiles-atomic) repository, which
+installs independently as an overlay. This repository keeps only the
+`atomic-work` shell alias and the `~/.atomic/agent/AGENTS.md` /
+`~/.atomic-work/agent/AGENTS.md` rows in `link_agent_memory()`.
 
 ### Unified Shell Config
 
@@ -705,7 +557,6 @@ Select uninstallations (↑/↓/k/j navigate, Space toggle, Enter confirm):
 > [x] Uninstall Homebrew applications, services, and system libs.
   [x] Reset macOS system defaults.
   [x] Remove dotfile package symlinks with GNU Stow.
-  [x] Uninstall Atomic (keep settings and sessions).
   [x] Uninstall vim plugins.
 ```
 

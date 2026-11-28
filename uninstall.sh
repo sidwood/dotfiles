@@ -18,9 +18,6 @@ abort() {
 
 is_macos || abort 'These dotfiles are for macOS only'
 
-# shellcheck source=bin/.local/share/node-clis/lib.sh
-source "$PWD/bin/.local/share/node-clis/lib.sh"
-
 #
 # Menu state
 #
@@ -40,8 +37,6 @@ options+=("Reset macOS system defaults.")
 option_keys+=("macos")
 options+=("Remove dotfile package symlinks with GNU Stow.")
 option_keys+=("stow")
-options+=("Uninstall Atomic (keep settings and sessions).")
-option_keys+=("atomic")
 options+=("Uninstall vim plugins.")
 option_keys+=("vim")
 for i in "${!options[@]}"; do
@@ -156,7 +151,7 @@ uninstall_dotfiles() {
   fi
   echo "Removing dotfile package symlinks"
   for pkg in */; do
-    [[ "$pkg" == "macos/" || "$pkg" == "alfred/" || "$pkg" == "cursor/" || "$pkg" == "node-clis/" ]] && continue
+    [[ "$pkg" == "macos/" || "$pkg" == "alfred/" || "$pkg" == "cursor/" ]] && continue
     stow -Dv -t "$HOME" "${pkg%/}"
   done
 }
@@ -184,10 +179,6 @@ uninstall_vim_plugins() {
 #
 
 show_menu
-
-if is_selected "atomic"; then
-  node_cli_uninstall atomic
-fi
 
 if is_selected "stow"; then
   # Remove generated integrations while Herdr is still available; Homebrew

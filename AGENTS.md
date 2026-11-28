@@ -32,7 +32,7 @@
 
 ## Stow Model
 - Most top-level dirs are Stow packages into `$HOME`.
-- `install.sh` skips `macos/`, `alfred/`, `cursor/`, and `node-clis/`.
+- `install.sh` skips `macos/`, `alfred/`, and `cursor/`.
 - `cursor/` is linked manually to `~/Library/Application Support/Cursor/User`.
 - `bin/` is stowed and depends on `~/.local/bin` being on PATH (set in `profile/.profile`).
 - `agents/` folds to `~/.config/agents/`.

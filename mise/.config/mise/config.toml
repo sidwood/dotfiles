@@ -14,7 +14,7 @@ python = "latest"
 ruby = "latest"
 uv = "latest"
 
-# Node & AI CLIs (atomic stays in node-clis/atomic while patched)
+# Node & AI CLIs
 "aqua:anomalyco/opencode" = "latest"
 "npm:@deepseek-ai/dsh" = "0.1.5-rc.1"
 "npm:@sidwood/timecraft" = "latest"
