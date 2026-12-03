@@ -1,5 +1,16 @@
 #!/bin/bash
 
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+alfred_agent="local.alfred-at-login"
+activate_settings=/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings
+
+# Spotlight's Command-Space shortcut is symbolic hot key 64.
+set_spotlight_shortcut() {
+  defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 64 \
+    "<dict><key>enabled</key><$1/><key>value</key><dict><key>parameters</key><array><integer>32</integer><integer>49</integer><integer>1048576</integer></array><key>type</key><string>standard</string></dict></dict>"
+  [ -x "$activate_settings" ] && "$activate_settings" -u
+}
+
 apply() {
   # Keyboard repeat rate
   defaults write NSGlobalDomain KeyRepeat -int 2
@@ -36,6 +47,9 @@ apply() {
   defaults write com.apple.dock largesize -int 103
   defaults write com.apple.dock autohide -bool true
 
+  # Free Command-Space for Alfred by turning off Spotlight's shortcut
+  set_spotlight_shortcut false
+
   # Restart Dock and SystemUIServer to apply changes
   killall Dock
   killall SystemUIServer
@@ -46,6 +60,13 @@ apply() {
   cat > "$ghostty_dir/config" << 'EOF'
 font-size = 20
 EOF
+
+  # Open Alfred at login. Copied rather than linked so launchd reads a plain
+  # file; reloading it opens Alfred in the background if it isn't running.
+  mkdir -p "$HOME/Library/LaunchAgents"
+  cp "$script_dir/LaunchAgents/$alfred_agent.plist" "$HOME/Library/LaunchAgents/"
+  launchctl bootout "gui/$(id -u)/$alfred_agent" 2>/dev/null
+  launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/$alfred_agent.plist"
 }
 
 reset() {
@@ -74,12 +95,19 @@ reset() {
   defaults delete com.apple.dock largesize 2>/dev/null
   defaults delete com.apple.dock autohide 2>/dev/null
 
+  # Restore Spotlight's Command-Space shortcut
+  set_spotlight_shortcut true
+
   # Restart Dock and SystemUIServer to apply changes
   killall Dock
   killall SystemUIServer
 
   # Remove Ghostty macOS-specific config
   rm -f "$HOME/Library/Application Support/com.mitchellh.ghostty/config"
+
+  # Stop opening Alfred at login
+  launchctl bootout "gui/$(id -u)/$alfred_agent" 2>/dev/null
+  rm -f "$HOME/Library/LaunchAgents/$alfred_agent.plist"
 }
 
 case "${1:-}" in
